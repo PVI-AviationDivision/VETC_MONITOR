@@ -382,7 +382,7 @@ tbody tr{transition:background .15s}
 <div class="tip" id="tip"></div>
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-<script src="data.enc.js?v=20261221135628"></script>
+<script src="data.enc.js?v=20261221140408"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -489,7 +489,6 @@ function render(D){
     if(y) L.push(['',`${WD[pd(y[0]).getDay()]} <b>${ddmm(y[0])}</b>: <b>${vi(y[1])} đơn, ${vi(y[2])} xe được BH</b>, ${money(net(y[3]))} chưa VAT`+(y0&&y0[2]?`, số xe ${y[2]>=y0[2]?'tăng':'giảm'} <b>${pctf(Math.abs(y[2]/y0[2]-1),0)}</b> so với ngày ${ddmm(y0[0])}`:'')+'.']);
     const w1=full.slice(-7), w0=full.slice(-14,-7);
     if(w0.length===7&&sum(w0,2)) L.push([sum(w1,2)>=sum(w0,2)?'g':'w',`7 ngày qua: <b>${vi(sum(w1,2))} xe được BH</b>, ${sum(w1,2)>=sum(w0,2)?'tăng':'giảm'} ${pctf(Math.abs(sum(w1,2)/sum(w0,2)-1),0)} so với 7 ngày trước đó.`]);
-    const t=D.top[0]; if(t&&T.x) L.push(['g',`Đơn nhiều xe nhất: <b>${esc(t[0])}</b> với ${vi(t[4])} xe được BH, chiếm ${pctf(t[4]/T.x,0)} tổng số xe.`]);
     const ck=D.kinds.CK; if(ck&&T.x) L.push(['',`Đơn danh sách (CK) chiếm <b>${pctf(ck[1]/T.x,0)}</b> số xe và ${pctf(T.n?ck[0]/T.n:0,0)} số đơn.`]);
     const c=D.check.reduce((s,z)=>s+z.rows.length,0); if(c) L.push(['b',`<b>${c} mục cần kiểm tra</b>, xem tab Cần kiểm tra.`]);
     $('#hilite').innerHTML=`<div class="ic">✦</div><div><h2>Điểm nhấn</h2><ul>${L.map((l,i)=>`<li style="animation-delay:${150+i*90}ms"><i class="${l[0]}"></i><span>${l[1]}</span></li>`).join('')}</ul></div>`; })();
