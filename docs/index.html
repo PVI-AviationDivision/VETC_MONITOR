@@ -308,6 +308,17 @@ tbody tr{transition:background .15s}
 .gbox .wait{width:100%;border-radius:14px;background:#f4f8fd;margin-top:12px;display:block}
 .has-banner header.top{background:linear-gradient(90deg,#061633f7 0%,#0b2a5beb 40%,#0b2a5b80 100%),url(img/banner.webp) center/cover,#0b2a5b}
 .shero img.z{width:78px;height:78px;padding:6px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.mdlg{position:fixed;inset:0;z-index:100;background:#0a1220b3;display:flex;align-items:center;justify-content:center;padding:14px}
+.mdlg[hidden]{display:none}
+.mbox{background:var(--surface);color:var(--ink);border-radius:16px;width:min(940px,100%);max-height:94vh;display:flex;flex-direction:column;gap:10px;padding:16px;box-shadow:0 20px 60px #0007}
+.mhd{display:flex;align-items:center;gap:10px}.mhd b{font-size:16px;flex:1}
+.mhd .x{border:1px solid var(--line2);background:var(--surface2);color:var(--ink);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px}
+.msj{display:flex;gap:8px;align-items:center}.msj label{font-size:12px;color:var(--ink3);white-space:nowrap}
+.msj input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px}
+.mprev{flex:1;min-height:200px;overflow:auto;background:#fff;color:#1f2937;border:1px solid var(--line2);border-radius:10px;padding:16px 18px;outline:none}
+.mprev:focus{box-shadow:0 0 0 2px var(--s1)}
+.mact{display:flex;gap:8px;flex-wrap:wrap}.mact .btn{color:var(--ink)}.mact .btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:620px){.mbox{padding:12px;max-height:100vh;border-radius:12px}.mact .btn{flex:1 1 100%}.hbtn.mail .lb{display:none}}
 </style>
 </head>
 <body>
@@ -332,6 +343,7 @@ tbody tr{transition:background .15s}
   <div><div class="t"><img class="logo" src="icon-192.png" alt="">VETC Monitor</div><div class="s">Kênh VETC × BH PVI · luỹ kế từ <span id="hStart"></span></div></div>
   <div class="sp"></div>
   <span class="pill"><span class="dot"></span><span id="hDate"></span></span>
+  <button class="hbtn mail" id="mailBtn" title="Soạn email báo cáo gửi lãnh đạo">✉<span class="lb"> Email lãnh đạo</span></button>
   <button class="hbtn ic" id="theme" title="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
   <button class="hbtn" id="logout" title="Đăng xuất">Đăng xuất</button>
 </div></header>
@@ -379,10 +391,17 @@ tbody tr{transition:background .15s}
 <footer id="foot"></footer>
 </div></main>
 </div>
+<div class="mdlg" id="mailDlg" hidden role="dialog" aria-label="Email báo cáo lãnh đạo"><div class="mbox">
+  <div class="mhd"><b>✉ Email báo cáo lãnh đạo</b><button class="x" id="mClose" title="Đóng">✕</button></div>
+  <div class="msj"><label for="mSubj">Tiêu đề</label><input id="mSubj"><button class="btn" id="mCopyS">Chép tiêu đề</button></div>
+  <div class="mprev" id="mPrev" contenteditable="true" spellcheck="false"></div>
+  <div class="mact"><button class="btn go" id="mCopy">📋 Sao chép nội dung email</button><button class="btn" id="mEml">📨 Mở thư nháp bằng Outlook (.eml)</button></div>
+  <div class="note" style="margin:0">Anh/chị có thể sửa thẳng nội dung ở khung trên trước khi chép. Cách 1: bấm Sao chép rồi dán (Ctrl+V) vào thư mới trong Outlook/Gmail, bảng giữ nguyên định dạng. Cách 2 (máy có Outlook): tải file .eml, mở ra là thư nháp có sẵn tiêu đề và nội dung, chỉ cần điền người nhận.</div>
+</div></div>
 <div class="tip" id="tip"></div>
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-<script src="data.enc.js?v=20261224080508"></script>
+<script src="data.enc.js?v=20261224092517"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -562,8 +581,110 @@ function render(D){
     ||`<div class="card"><span class="st g">Không có mục nào</span><div class="note">Đã kiểm tra: số xe so với phí/${vi(M.unit_fee)} và SL file đính kèm, trạng thái duyệt, trùng số đơn, ngày cấp, dòng Tổng của file, luỹ kế so với file trước.</div></div>`;
   $('#tSt').innerHTML=th('Trạng thái','Số đơn','Số xe','Phí 100%',`Phần PVI ${shp}`)+'<tbody>'+Object.entries(D.status).map(([k,a])=>`<tr><td>${esc(k)}</td>${five(...a)}</tr>`).join('')+'</tbody>';
 
+  mailWire(D);
   const ga=M.generated_at;
   $('#foot').innerHTML=`Nguồn: ${esc(M.source)}${M.prev_source?` (so với file trước: ${esc(M.prev_source)})`:''}<br>Chốt số liệu: ${M.report_time?M.report_time+' ':''}${ddmmyy(rd)} · Cập nhật trang: ${ga.slice(11,16)} ${ddmmyy(ga.slice(0,10))}<br>Phí trên trang là phí chưa VAT (= Tiền phí trong file / 1,1), trừ chỗ ghi rõ "gồm VAT". Phần BH PVI = ${shp}.${M.sdbs?` Có ${M.sdbs} dòng sửa đổi bổ sung: cộng/trừ phí và số xe, không đếm thêm đơn.`:''}`;
+}
+/* email báo cáo lãnh đạo: dựng HTML email (style nội dòng, đọc được trong Outlook/Gmail) từ đúng số liệu trên trang */
+const MAIL_LINK='https://pvi-aviationdivision.github.io/VETC_MONITOR/';
+function mailBuild(D){
+  const M=D.meta, share=M.share, vat=1+M.vat, rd=M.report_date, days=D.days, net=v=>v/vat, shp=Math.round(share*100)+'%';
+  const sum=(a,i)=>a.reduce((s,d)=>s+d[i],0), one=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:1});
+  const full=days.filter(d=>d[0]<=M.last_full), y=full[full.length-1], y0=full[full.length-2];
+  const T={n:M.total_n,x:M.total_x,v:M.total_v}, avg=full.length?sum(full,2)/full.length:0, avgV=full.length?sum(full,3)/full.length:0;
+  const F='font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937;', G='color:#6b7280;font-size:12px';
+  const TH='background:#0b2a5b;color:#ffffff;padding:6px 10px;border:1px solid #0b2a5b;font-weight:bold;white-space:nowrap;text-align:';
+  const TD='padding:5px 10px;border:1px solid #d6dde8;white-space:nowrap;text-align:';
+  const tbl=(head,rows,tot)=>{const al=i=>i?'right':'left';
+    return `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${F}margin:6px 0 4px">`+
+      `<tr>${head.map((h,i)=>`<th style="${TH}${al(i)}">${h}</th>`).join('')}</tr>`+
+      rows.map((r,k)=>`<tr${k%2?' style="background:#f7f9fc"':''}>${r.map((c,i)=>`<td style="${TD}${al(i)}">${c}</td>`).join('')}</tr>`).join('')+
+      (tot?`<tr style="background:#eef3fa;font-weight:bold">${tot.map((c,i)=>`<td style="${TD}${al(i)}">${c}</td>`).join('')}</tr>`:'')+'</table>';};
+  const H=(n,t)=>`<p style="${F}font-weight:bold;color:#0b2a5b;font-size:15px;margin:18px 0 4px">${n}. ${t}</p>`;
+  const P=(t,st='')=>`<p style="${F}margin:4px 0;${st}">${t}</p>`;
+  const UL=a=>`<ul style="${F}margin:4px 0 4px 22px;padding:0">${a.map(t=>`<li style="margin:3px 0">${t}</li>`).join('')}</ul>`;
+  const chg=(a,b)=>b?`${a>=b?'tăng':'giảm'} ${pctf(Math.abs(a/b-1),0)}`:'';
+  const pc=(a,b)=>b?pctf(a/b):'—', B=t=>`<b>${t}</b>`;
+  const bar=(v,mx)=>`<table cellpadding="0" cellspacing="0" border="0"><tr><td width="${Math.max(2,Math.round(v/mx*110))}" height="10" bgcolor="#2a78d6" style="background:#2a78d6;font-size:1px;line-height:1px">&nbsp;</td></tr></table>`;
+  const at=(M.report_time?M.report_time+' ':'')+ddmmyy(rd);
+  const subject=`[VETC] Báo cáo kết quả bảo hiểm qua kênh VETC đến ngày ${ddmmyy(rd)}`;
+  let s=0, h='';
+  h+=P('Kính gửi: Các anh/chị lãnh đạo,');
+  h+=P(`Em xin báo cáo kết quả triển khai bảo hiểm ô tô bán qua kênh VETC (BH PVI đồng bảo hiểm ${shp}), luỹ kế từ ngày ${ddmmyy(M.start)} đến ${at} theo số liệu VETC gửi, cụ thể như sau:`);
+
+  h+=H(++s,'Kết quả luỹ kế');
+  h+=tbl(['Chỉ tiêu','Kết quả'],[
+    ['Số đơn bảo hiểm',vi(T.n)+' đơn'],
+    ['Số xe được BH',B(vi(T.x)+' xe')],
+    ['Tổng phí 100% (chưa VAT)',B(money(net(T.v)))+`<br><span style="${G}">gồm VAT: ${money(T.v)}</span>`],
+    [`Phần phí BH PVI ${shp} (chưa VAT)`,B(money(net(T.v)*share))+`<br><span style="${G}">gồm VAT: ${money(T.v*share)}</span>`],
+    ['Số ngày triển khai',`${vi(days.length)} ngày`],
+    ['Bình quân/ngày',`${one(avg)} xe được BH · ${money(net(avgV))} phí chưa VAT<br><span style="${G}">tính trên ${full.length} ngày đủ số liệu</span>`]]);
+
+  const L=[];
+  if(y) L.push(`Ngày ${ddmmyy(y[0])}: ${B(vi(y[1])+' đơn, '+vi(y[2])+' xe được BH')}, phí ${money(net(y[3]))} chưa VAT (phần BH PVI ${money(net(y[3])*share)})`+(y0&&y0[2]?`; số xe ${chg(y[2],y0[2])} so với ngày ${ddmm(y0[0])} (${vi(y0[2])} xe).`:'.'));
+  if(rd>M.last_full){const d=days[days.length-1]; if(d&&d[0]===rd) L.push(`Ngày ${ddmmyy(rd)} (chưa đủ ngày, số liệu đến ${M.report_time||'thời điểm chốt'}): ${vi(d[1])} đơn, ${vi(d[2])} xe được BH, phí ${money(net(d[3]))} chưa VAT.`);}
+  const w1=full.slice(-7), w0=full.slice(-14,-7);
+  if(w1.length===7) L.push(`7 ngày gần nhất (${ddmm(w1[0][0])} – ${ddmm(w1[6][0])}): ${vi(sum(w1,1))} đơn, ${vi(sum(w1,2))} xe được BH, phí ${money(net(sum(w1,3)))} chưa VAT`+(w0.length===7&&sum(w0,2)?`; số xe ${chg(sum(w1,2),sum(w0,2))} so với 7 ngày trước đó.`:'.'));
+  if(L.length){h+=H(++s,'Phát sinh gần nhất'); h+=UL(L);}
+
+  h+=H(++s,'Diễn biến theo ngày');
+  const show=days.slice(-31), mx=Math.max(1,...show.map(d=>d[2])); let cx=sum(days.slice(0,days.length-show.length),2), cv=sum(days.slice(0,days.length-show.length),3);
+  h+=tbl(['Ngày','Số đơn','Số xe được BH','','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Luỹ kế xe','Luỹ kế phí chưa VAT'],
+    show.map(d=>{cx+=d[2]; cv+=d[3]; return [ddmm(d[0])+(d[0]>M.last_full?` <span style="${G}">(chưa đủ ngày)</span>`:''),vi(d[1]),vi(d[2]),bar(d[2],mx),money(net(d[3])),money(net(d[3])*share),vi(cx),money(net(cv))];}),
+    ['Tổng',vi(sum(days,1)),vi(sum(days,2)),'',money(net(sum(days,3))),money(net(sum(days,3))*share),'','']);
+  if(days.length>show.length) h+=P(`Bảng hiện 31 ngày gần nhất; dòng Tổng tính từ ngày ${ddmmyy(M.start)}.`,G);
+  if(D.odd&&D.odd.some(v=>v)) h+=P(`Ngoài ra có ${vi(D.odd[0])} đơn (${vi(D.odd[1])} xe) mang ngày cấp bất thường, đã tính vào số luỹ kế ở mục 1.`,G);
+
+  const grp=keyf=>{const o=[]; days.forEach(d=>{const k=keyf(d[0]); let w=o[o.length-1]; if(!w||w.k!==k){w={k,a:d[0],b:d[0],n:0,x:0,v:0,c:0}; o.push(w);} w.b=d[0]; w.n+=d[1]; w.x+=d[2]; w.v+=d[3]; w.c++;}); return o;};
+  const mon=v=>{const d=pd(v); return Math.round(d.getTime()/864e5)-(d.getDay()+6)%7;}, dim=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+  const per=(rows,lab,done)=>rows.map((w,i)=>{const p=rows[i-1], ok=done(w)&&p&&done(p)&&p.x;
+    return [lab(w)+(done(w)?'':` <span style="${G}">(${w.b===rd?'đang chạy':w.c+' ngày'})</span>`),vi(w.n),vi(w.x),money(net(w.v)),money(net(w.v)*share),ok?chg(w.x,p.x):'—'];});
+  const W=grp(mon), Mo=grp(v=>v.slice(0,7));
+  if(W.length>1){h+=H(++s,'Theo tuần'); h+=tbl(['Tuần (từ thứ Hai)','Số đơn','Số xe được BH','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Xe so tuần trước'],per(W,w=>`${ddmm(w.a)} – ${ddmm(w.b)}`,w=>w.c===7&&w.b<=M.last_full));}
+  if(Mo.length>1){h+=H(++s,'Theo tháng'); h+=tbl(['Tháng','Số đơn','Số xe được BH','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Xe so tháng trước'],per(Mo,w=>'Tháng '+(+w.k.slice(5))+'/'+w.k.slice(0,4),w=>w.c===dim(w.k)&&w.b<=M.last_full));}
+
+  const mix=(obj,names)=>tbl(['','Số đơn','% đơn','Số xe được BH','% xe','Phí 100% chưa VAT',`Phần PVI ${shp}`],
+    Object.entries(obj).map(([k,a])=>[names[k]||k,vi(a[0]),pc(a[0],T.n),vi(a[1]),pc(a[1],T.x),money(net(a[2])),money(net(a[2])*share)]),
+    ['Tổng',vi(T.n),'',vi(T.x),'',money(net(T.v)),money(net(T.v)*share)]);
+  h+=H(++s,'Cơ cấu theo hình thức cấp đơn'); h+=mix(D.kinds,KIND);
+  h+=P('CK: đơn theo danh sách nhiều xe · C: đơn lẻ có hồ sơ · D: đơn lẻ cấp tự động.',G);
+  h+=H(++s,'Cơ cấu theo nhóm khách hàng'); h+=mix(D.groups,GRP);
+  h+=P('"Không tên": file VETC để trống cột Khách hàng, có thể gồm cả doanh nghiệp.',G);
+
+  h+=H(++s,'Đối chiếu và kiểm tra số liệu');
+  const allV=Object.values(D.status).reduce((t,z)=>t+z[2],0), ok=(a,b)=>b==null?'file không có dòng này':Math.abs(a-b)<1?'khớp':`lệch ${money(a-b)}`;
+  const C=[`Tổng phí gồm VAT ${money(allV)}: ${ok(allV,M.file_tong)} với dòng "Tổng" của file VETC; phần BH PVI ${money(allV*share)}: ${ok(allV*share,M.file_pvi)} với dòng "Phần đồng của PVI".`];
+  const other=Object.entries(D.status).filter(([k])=>k!=='Đã duyệt'&&k!=='Đã Duyệt');
+  if(other.length) C.push('Đơn chưa duyệt (không tính vào số liệu trên): '+other.map(([k,a])=>`${esc(k)} ${vi(a[0])} đơn, ${vi(a[1])} xe`).join('; ')+'.');
+  const ck=D.check.filter(z=>z.rows.length);
+  C.push(ck.length?'Điểm cần kiểm tra: '+ck.map(z=>`${esc(z.t)} (${z.rows.length})`).join('; ')+'. Em đang rà soát với VETC.':'Không phát hiện điểm bất thường (số xe so với phí, trạng thái duyệt, trùng số đơn, ngày cấp, luỹ kế so với file trước).');
+  h+=UL(C);
+
+  h+=P(`Ghi chú: phí 100% và phần BH PVI tính trên phí chưa VAT (= phí trong file VETC / 1,1), phí chuẩn ${vi(M.unit_fee)} đ/xe gồm VAT. Nguồn: ${esc(M.source)}.`,G+';margin-top:14px');
+  h+=P(`Chi tiết theo dõi hằng ngày tại VETC Monitor: <a href="${MAIL_LINK}" style="color:#1a56c4">${MAIL_LINK}</a> (cần mật khẩu).`);
+  h+=P('Em xin báo cáo các anh/chị.','margin-top:14px')+P('Trân trọng.');
+  return {subject, html:`<div style="${F}">${h}</div>`};
+}
+function mailWire(D){
+  const m=mailBuild(D), dlg=$('#mailDlg'), pv=$('#mPrev'), sj=$('#mSubj');
+  const flash=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent); b.textContent=t; clearTimeout(b._t); b._t=setTimeout(()=>b.textContent=o,2200);};
+  async function copyRich(html,text){
+    try{ await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]); return true; }catch(e){}
+    const r=document.createRange(); r.selectNodeContents(pv); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+    let ok=false; try{ok=document.execCommand('copy');}catch(e){} s.removeAllRanges(); return ok; }
+  const b64=t=>btoa(unescape(encodeURIComponent(t)));
+  $('#mailBtn').onclick=()=>{ pv.innerHTML=m.html; sj.value=m.subject; dlg.hidden=false; document.body.style.overflow='hidden'; };
+  const close=()=>{dlg.hidden=true; document.body.style.overflow='';};
+  $('#mClose').onclick=close; dlg.onclick=e=>{if(e.target===dlg) close();}; addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden) close();});
+  $('#mCopy').onclick=async e=>flash(e.currentTarget,await copyRich(pv.innerHTML,pv.innerText)?'✓ Đã chép, dán vào thư (Ctrl+V)':'Không chép được, hãy bôi đen rồi Ctrl+C');
+  $('#mCopyS').onclick=async e=>{let ok=false; try{await navigator.clipboard.writeText(sj.value); ok=true;}catch(x){sj.select(); try{ok=document.execCommand('copy');}catch(y){}} flash(e.currentTarget,ok?'✓ Đã chép tiêu đề':'Chưa chép được');};
+  $('#mEml').onclick=()=>{
+    const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${pv.innerHTML}</body></html>`;
+    const eml=['X-Unsent: 1','To: ','Subject: =?UTF-8?B?'+b64(sj.value)+'?=','MIME-Version: 1.0','Content-Type: text/html; charset="utf-8"','Content-Transfer-Encoding: base64','',b64(doc).replace(/.{76}/g,'$&\r\n')].join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'})); a.download=`Bao_cao_VETC_${rd2(D.meta.report_date)}.eml`;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); };
+  const rd2=s=>s.slice(8,10)+'-'+s.slice(5,7)+'-'+s.slice(0,4);
 }
 /* tabs */
 function go(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===t)); scrollTo({top:0});
