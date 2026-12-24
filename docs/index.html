@@ -317,6 +317,11 @@ tbody tr{transition:background .15s}
 .msj input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px}
 .mprev{flex:1;min-height:200px;overflow:auto;background:#fff;color:#1f2937;border:1px solid var(--line2);border-radius:10px;padding:16px 18px;outline:none}
 .mprev:focus{box-shadow:0 0 0 2px var(--s1)}
+.mtabs{display:flex;gap:6px}.mtabs button{border:1px solid var(--line2);background:var(--surface2);color:var(--ink2);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer}
+.mtabs button.on{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.mpane{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}.mpane[hidden]{display:none}
+.mzalo{flex:1;min-height:260px;width:100%;resize:vertical;padding:14px;border:1px solid var(--line2);border-radius:10px;background:var(--surface2);color:var(--ink);font:14px/1.55 system-ui,Arial,sans-serif;white-space:pre-wrap}
+.mact .btn.zl{background:#0068ff;border-color:#0068ff;color:#fff}
 .mact{display:flex;gap:8px;flex-wrap:wrap}.mact .btn{color:var(--ink)}.mact .btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (max-width:620px){.mbox{padding:12px;max-height:100vh;border-radius:12px}.mact .btn{flex:1 1 100%}.hbtn.mail .lb{display:none}}
 </style>
@@ -392,16 +397,24 @@ tbody tr{transition:background .15s}
 </div></main>
 </div>
 <div class="mdlg" id="mailDlg" hidden role="dialog" aria-label="Email báo cáo lãnh đạo"><div class="mbox">
-  <div class="mhd"><b>✉ Email báo cáo lãnh đạo</b><button class="x" id="mClose" title="Đóng">✕</button></div>
+  <div class="mhd"><b>✉ Báo cáo lãnh đạo</b><button class="x" id="mClose" title="Đóng">✕</button></div>
+  <div class="mtabs" role="tablist"><button class="on" data-p="mpMail">Email đầy đủ</button><button data-p="mpZalo">Tin Zalo tóm gọn</button></div>
+  <div class="mpane" id="mpMail">
   <div class="msj"><label for="mSubj">Tiêu đề</label><input id="mSubj"><button class="btn" id="mCopyS">Chép tiêu đề</button></div>
   <div class="mprev" id="mPrev" contenteditable="true" spellcheck="false"></div>
   <div class="mact"><button class="btn go" id="mCopy">📋 Sao chép nội dung email</button><button class="btn" id="mEml">📨 Mở thư nháp bằng Outlook (.eml)</button></div>
   <div class="note" style="margin:0">Anh/chị có thể sửa thẳng nội dung ở khung trên trước khi chép. Cách 1: bấm Sao chép rồi dán (Ctrl+V) vào thư mới trong Outlook/Gmail, bảng giữ nguyên định dạng. Cách 2 (máy có Outlook): tải file .eml, mở ra là thư nháp có sẵn tiêu đề và nội dung, chỉ cần điền người nhận.</div>
+  </div>
+  <div class="mpane" id="mpZalo" hidden>
+  <textarea class="mzalo" id="mZalo" spellcheck="false"></textarea>
+  <div class="mact"><button class="btn go" id="mZCopy">📋 Sao chép tin Zalo</button><button class="btn zl" id="mZShare" hidden>📲 Gửi qua Zalo</button></div>
+  <div class="note" style="margin:0">Tin ngắn gọn để gửi nhóm/anh chị lãnh đạo qua Zalo. Có thể sửa thẳng trong khung trên trước khi chép. Trên điện thoại, nút Gửi qua Zalo mở bảng chia sẻ để chọn Zalo.</div>
+  </div>
 </div></div>
 <div class="tip" id="tip"></div>
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-<script src="data.enc.js?v=20261224092517"></script>
+<script src="data.enc.js?v=20261224092950"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -666,6 +679,24 @@ function mailBuild(D){
   h+=P('Em xin báo cáo các anh/chị.','margin-top:14px')+P('Trân trọng.');
   return {subject, html:`<div style="${F}">${h}</div>`};
 }
+function zaloBuild(D){
+  const M=D.meta, share=M.share, vat=1+M.vat, rd=M.report_date, days=D.days, net=v=>v/vat, shp=Math.round(share*100)+'%';
+  const sum=(a,i)=>a.reduce((s,d)=>s+d[i],0), one=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:1});
+  const full=days.filter(d=>d[0]<=M.last_full), y=full[full.length-1], y0=full[full.length-2];
+  const avg=full.length?sum(full,2)/full.length:0, avgV=full.length?sum(full,3)/full.length:0;
+  const chg=(a,b)=>b?` (${a>=b?'▲':'▼'}${pctf(Math.abs(a/b-1),0)} so ${ddmm(b===y0[2]?y0[0]:rd)})`:'';
+  const L=[`📊 VETC – BÁO CÁO NHANH ĐẾN ${ddmmyy(rd)}`,
+    `Kính gửi anh/chị, em báo cáo nhanh kết quả bảo hiểm ô tô qua kênh VETC (luỹ kế từ ${ddmm(M.start)}, phí chưa VAT):`,'',
+    `▶ Luỹ kế: ${vi(M.total_n)} đơn | ${vi(M.total_x)} xe được BH | ${money(net(M.total_v))}`,
+    `   Phần BH PVI ${shp}: ${money(net(M.total_v)*share)}`];
+  if(y) L.push(`▶ Ngày ${ddmm(y[0])}: ${vi(y[1])} đơn | ${vi(y[2])} xe được BH | ${money(net(y[3]))}`+(y0&&y0[2]?chg(y[2],y0[2]):''));
+  if(rd>M.last_full){const d=days[days.length-1]; if(d&&d[0]===rd) L.push(`▶ Ngày ${ddmm(rd)} (đến ${M.report_time||'giờ chốt'}, chưa đủ ngày): ${vi(d[2])} xe được BH | ${money(net(d[3]))}`);}
+  if(full.length) L.push(`▶ Bình quân: ${one(avg)} xe được BH/ngày | ${money(net(avgV))}/ngày (${full.length} ngày đủ số liệu)`);
+  const ck=D.check.reduce((s,z)=>s+z.rows.length,0), allV=Object.values(D.status).reduce((t,z)=>t+z[2],0), ok=M.file_tong==null||Math.abs(allV-M.file_tong)<1;
+  L.push(`▶ Đối chiếu: ${ok?'khớp':'CHƯA khớp'} với dòng Tổng của file VETC`+(ck?`; ${ck} điểm cần kiểm tra, em đang rà soát.`:'; không có điểm bất thường.'));
+  L.push('','Chi tiết em đã gửi qua email. Em cảm ơn anh/chị!');
+  return L.join('\n');
+}
 function mailWire(D){
   const m=mailBuild(D), dlg=$('#mailDlg'), pv=$('#mPrev'), sj=$('#mSubj');
   const flash=(b,t)=>{const o=b.dataset.o||(b.dataset.o=b.textContent); b.textContent=t; clearTimeout(b._t); b._t=setTimeout(()=>b.textContent=o,2200);};
@@ -674,11 +705,15 @@ function mailWire(D){
     const r=document.createRange(); r.selectNodeContents(pv); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
     let ok=false; try{ok=document.execCommand('copy');}catch(e){} s.removeAllRanges(); return ok; }
   const b64=t=>btoa(unescape(encodeURIComponent(t)));
-  $('#mailBtn').onclick=()=>{ pv.innerHTML=m.html; sj.value=m.subject; dlg.hidden=false; document.body.style.overflow='hidden'; };
+  const zt=$('#mZalo'), tabs=dlg.querySelectorAll('.mtabs button');
+  tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b)); dlg.querySelectorAll('.mpane').forEach(p=>p.hidden=p.id!==b.dataset.p);});
+  $('#mailBtn').onclick=()=>{ pv.innerHTML=m.html; sj.value=m.subject; zt.value=zaloBuild(D); dlg.hidden=false; document.body.style.overflow='hidden'; };
+  $('#mZCopy').onclick=async e=>{const btn=e.currentTarget; let ok=false; try{await navigator.clipboard.writeText(zt.value); ok=true;}catch(x){zt.select(); try{ok=document.execCommand('copy');}catch(y){}} flash(btn,ok?'✓ Đã chép, mở Zalo dán (Ctrl+V)':'Chưa chép được, hãy bôi đen rồi chép');};
+  if(navigator.share&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){ $('#mZShare').hidden=false; $('#mZShare').onclick=()=>navigator.share({text:zt.value}).catch(()=>{}); }
   const close=()=>{dlg.hidden=true; document.body.style.overflow='';};
   $('#mClose').onclick=close; dlg.onclick=e=>{if(e.target===dlg) close();}; addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden) close();});
   $('#mCopy').onclick=async e=>flash(e.currentTarget,await copyRich(pv.innerHTML,pv.innerText)?'✓ Đã chép, dán vào thư (Ctrl+V)':'Không chép được, hãy bôi đen rồi Ctrl+C');
-  $('#mCopyS').onclick=async e=>{let ok=false; try{await navigator.clipboard.writeText(sj.value); ok=true;}catch(x){sj.select(); try{ok=document.execCommand('copy');}catch(y){}} flash(e.currentTarget,ok?'✓ Đã chép tiêu đề':'Chưa chép được');};
+  $('#mCopyS').onclick=async e=>{const btn=e.currentTarget; let ok=false; try{await navigator.clipboard.writeText(sj.value); ok=true;}catch(x){sj.select(); try{ok=document.execCommand('copy');}catch(y){}} flash(btn,ok?'✓ Đã chép tiêu đề':'Chưa chép được');};
   $('#mEml').onclick=()=>{
     const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${pv.innerHTML}</body></html>`;
     const eml=['X-Unsent: 1','To: ','Subject: =?UTF-8?B?'+b64(sj.value)+'?=','MIME-Version: 1.0','Content-Type: text/html; charset="utf-8"','Content-Transfer-Encoding: base64','',b64(doc).replace(/.{76}/g,'$&\r\n')].join('\r\n');
