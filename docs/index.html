@@ -366,7 +366,7 @@ tbody tr{transition:background .15s}
   <div class="mbar mt"><label for="ovM">Kỳ xem</label><select id="ovM"></select><span class="note">Áp dụng cho biểu đồ và bảng theo ngày.</span></div>
   <div class="card">
     <h2>Diễn biến theo ngày</h2><div class="sub" id="dSub"></div>
-    <div class="legend"><span><i style="background:var(--bar)"></i>Số xe (trục trái)</span><span><i style="background:var(--s2)"></i>Phí luỹ kế 100%, chưa VAT (trục phải)</span></div>
+    <div class="legend"><span><i style="background:var(--bar)"></i>Số lượt xe (trục trái)</span><span><i style="background:var(--s2)"></i>Phí luỹ kế 100%, chưa VAT (trục phải)</span></div>
     <div class="chart" id="cDaily"></div>
   </div>
   <div class="card mt"><div class="hd"><div><h2>Bảng theo ngày</h2><div class="sub">Phí 100% và phần BH PVI chưa VAT · cột cuối là phí gồm VAT để đối chiếu với file VETC</div></div><button class="btn" id="csvD">Tải CSV</button></div>
@@ -379,12 +379,12 @@ tbody tr{transition:background .15s}
 </section>
 
 <section class="sec" id="cc">
-  <div class="shero"><div><h1>Cơ cấu &amp; khách hàng</h1><p>Hình thức cấp đơn, nhóm khách hàng và các đơn nhiều xe (luỹ kế)</p></div><img src="img/ic-4.webp" alt="" onerror="this.remove()"></div>
-  <div class="card"><h2>Hình thức cấp</h2><div class="sub">CK: đơn theo danh sách nhiều xe · C: đơn lẻ có hồ sơ · D: đơn lẻ cấp tự động · phí chưa VAT</div>
+  <div class="shero"><div><h1>Cơ cấu &amp; khách hàng</h1><p>Hình thức cấp đơn, nhóm khách hàng và các đơn nhiều lượt xe (luỹ kế)</p></div><img src="img/ic-4.webp" alt="" onerror="this.remove()"></div>
+  <div class="card"><h2>Hình thức cấp</h2><div class="sub">CK: đơn theo danh sách nhiều lượt xe · C: đơn lẻ có hồ sơ · D: đơn lẻ cấp tự động · phí chưa VAT</div>
     <div id="sKind"></div><div class="tw"><table class="nw" id="tKind"></table></div></div>
   <div class="card mt"><h2>Nhóm khách hàng</h2><div class="sub">Phân nhóm theo tên trên file (công ty, HTX...) · không hiện tên khách hàng · phí chưa VAT</div>
     <div id="sGrp"></div><div class="tw"><table class="nw" id="tGrp"></table></div><div class="note">"Không tên": file VETC để trống hoặc ghi "-" ở cột Khách hàng, có thể gồm cả doanh nghiệp.</div></div>
-  <div class="card mt"><h2>Đơn nhiều xe nhất</h2><div class="sub">Tối đa 15 đơn từ 2 xe trở lên · phí chưa VAT</div><div class="tw"><table class="nw" id="tTop"></table></div></div>
+  <div class="card mt"><h2>Đơn nhiều lượt xe nhất</h2><div class="sub">Tối đa 15 đơn từ 2 lượt xe trở lên · phí chưa VAT</div><div class="tw"><table class="nw" id="tTop"></table></div></div>
 </section>
 
 <section class="sec" id="rc">
@@ -414,7 +414,7 @@ tbody tr{transition:background .15s}
 <div class="tip" id="tip"></div>
 <button id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
-<script src="data.enc.js?v=20261231082007"></script>
+<script src="data.enc.js?v=20261231091408"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -491,7 +491,7 @@ const COL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
 if(!window.VETC_ENC){ $('#gwait').hidden=false; $('#gerr').textContent='Chưa có dữ liệu, đang chờ file báo cáo mới.'; }
 
 function render(D){
-  const M=D.meta, share=M.share, vat=1+M.vat, rd=M.report_date, days=D.days;   // days: [ngày, đơn, xe, phí GỒM VAT]
+  const M=D.meta, share=M.share, vat=1+M.vat, rd=M.report_date, days=D.days;   // days: [ngày, đơn, lượt xe, phí GỒM VAT]
   const net=v=>v/vat, shp=Math.round(share*100)+'%';
   const T={n:M.total_n,x:M.total_x,v:M.total_v};
   $('#hStart').textContent=ddmmyy(M.start);
@@ -508,24 +508,24 @@ function render(D){
   let cum=0; const cumA=days.map(d=>cum+=d[3]);
   $('#kpis').innerHTML=
     K({i:'phi',l:'Phí bình quân/ngày (chưa VAT)',v:money(net(avgV)),d:`Gồm VAT: ${money(avgV)} · tính trên ${full.length} ngày đủ số liệu`,sp:l14.map(d=>d[3])})+
-    K({i:'xe',l:'Tổng số xe được BH',v:vi(T.x),d:`Phí chuẩn ${vi(M.unit_fee)} đ/xe gồm VAT`,sp:l14.map(d=>d[2])})+
+    K({i:'xe',l:'Tổng số lượt xe được BH',v:vi(T.x),d:`Phí chuẩn ${vi(M.unit_fee)} đ/lượt gồm VAT`,sp:l14.map(d=>d[2])})+
     K({i:'phi',l:'Tổng phí 100% (chưa VAT)',v:money(net(T.v)),d:`Gồm VAT: ${money(T.v)}`,sp:l14.map(d=>d[3])})+
     K({i:'pvi',l:`Phần BH PVI ${shp} (chưa VAT)`,v:money(net(T.v)*share),d:`Gồm VAT: ${money(T.v*share)}`,cls:'hl',sp:l14.map(d=>d[3]*share)})+
-    (y?K({i:'tang',l:`Phát sinh ngày ${ddmm(y[0])}`,v:vi(y[2])+'<span style="font-size:.62em;white-space:nowrap"> xe được BH</span>',d:`${vi(y[1])} đơn · ${money(net(y[3]))} chưa VAT`+(y0?` · ngày ${ddmm(y0[0])}: ${vi(y0[2])} xe được BH`:''),dl:y0?dlt(y[2],y0[2],'số xe so với ngày trước'):''}):'')+
-    (y&&y[0]===rd?'':(d=>K({i:'ngay',l:`Ngày ${ddmm(rd)} (chưa đủ ngày)`,v:vi(d[2])+'<span style="font-size:.62em;white-space:nowrap"> xe được BH</span>',d:`${vi(d[1])} đơn · ${money(net(d[3]))} chưa VAT`}))(days[days.length-1]))+
-    K({i:'xe',l:'Bình quân',v:one(avg)+'<span style="font-size:.62em;white-space:nowrap"> xe được BH/ngày</span>',d:`Tính trên ${full.length} ngày đủ số liệu`})+
+    (y?K({i:'tang',l:`Phát sinh ngày ${ddmm(y[0])}`,v:vi(y[2])+'<span style="font-size:.62em;white-space:nowrap"> lượt xe được BH</span>',d:`${vi(y[1])} đơn · ${money(net(y[3]))} chưa VAT`+(y0?` · ngày ${ddmm(y0[0])}: ${vi(y0[2])} lượt xe được BH`:''),dl:y0?dlt(y[2],y0[2],'số lượt xe so với ngày trước'):''}):'')+
+    (y&&y[0]===rd?'':(d=>K({i:'ngay',l:`Ngày ${ddmm(rd)} (chưa đủ ngày)`,v:vi(d[2])+'<span style="font-size:.62em;white-space:nowrap"> lượt xe được BH</span>',d:`${vi(d[1])} đơn · ${money(net(d[3]))} chưa VAT`}))(days[days.length-1]))+
+    K({i:'xe',l:'Bình quân lượt xe được BH',v:one(avg)+'<span style="font-size:.62em;white-space:nowrap"> lượt/ngày</span>',d:`Tính trên ${full.length} ngày đủ số liệu`})+
     K({i:'ngay',l:'Số ngày đã chạy',v:vi(days.length)+' ngày',d:`Từ ${ddmmyy(M.start)} đến ${ddmmyy(rd)}`});
 
   /* điểm nhấn */
   (function(){ const L=[], WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-    if(y) L.push(['',`${WD[pd(y[0]).getDay()]} <b>${ddmm(y[0])}</b>: <b>${vi(y[1])} đơn, ${vi(y[2])} xe được BH</b>, ${money(net(y[3]))} chưa VAT`+(y0&&y0[2]?`, số xe ${y[2]>=y0[2]?'tăng':'giảm'} <b>${pctf(Math.abs(y[2]/y0[2]-1),0)}</b> so với ngày ${ddmm(y0[0])}`:'')+'.']);
+    if(y) L.push(['',`${WD[pd(y[0]).getDay()]} <b>${ddmm(y[0])}</b>: <b>${vi(y[1])} đơn, ${vi(y[2])} lượt xe được BH</b>, ${money(net(y[3]))} chưa VAT`+(y0&&y0[2]?`, số lượt xe ${y[2]>=y0[2]?'tăng':'giảm'} <b>${pctf(Math.abs(y[2]/y0[2]-1),0)}</b> so với ngày ${ddmm(y0[0])}`:'')+'.']);
     const w1=full.slice(-7), w0=full.slice(-14,-7);
-    if(w0.length===7&&sum(w0,2)) L.push([sum(w1,2)>=sum(w0,2)?'g':'w',`7 ngày qua: <b>${vi(sum(w1,2))} xe được BH</b>, ${sum(w1,2)>=sum(w0,2)?'tăng':'giảm'} ${pctf(Math.abs(sum(w1,2)/sum(w0,2)-1),0)} so với 7 ngày trước đó.`]);
-    const ck=D.kinds.CK; if(ck&&T.x) L.push(['',`Đơn danh sách (CK) chiếm <b>${pctf(ck[1]/T.x,0)}</b> số xe và ${pctf(T.n?ck[0]/T.n:0,0)} số đơn.`]);
+    if(w0.length===7&&sum(w0,2)) L.push([sum(w1,2)>=sum(w0,2)?'g':'w',`7 ngày qua: <b>${vi(sum(w1,2))} lượt xe được BH</b>, ${sum(w1,2)>=sum(w0,2)?'tăng':'giảm'} ${pctf(Math.abs(sum(w1,2)/sum(w0,2)-1),0)} so với 7 ngày trước đó.`]);
+    const ck=D.kinds.CK; if(ck&&T.x) L.push(['',`Đơn danh sách (CK) chiếm <b>${pctf(ck[1]/T.x,0)}</b> số lượt xe và ${pctf(T.n?ck[0]/T.n:0,0)} số đơn.`]);
     const c=D.check.reduce((s,z)=>s+z.rows.length,0); if(c) L.push(['b',`<b>${c} mục cần kiểm tra</b>, xem tab Cần kiểm tra.`]);
     $('#hilite').innerHTML=`<div class="ic">✦</div><div><h2>Điểm nhấn</h2><ul>${L.map((l,i)=>`<li style="animation-delay:${150+i*90}ms"><i class="${l[0]}"></i><span>${l[1]}</span></li>`).join('')}</ul></div>`; })();
 
-  /* biểu đồ ngày: cột số xe + đường phí luỹ kế */
+  /* biểu đồ ngày: cột số lượt xe + đường phí luỹ kế */
   let mo='', animNext=true;
   const short=v=>v>=1e9?one(v/1e9)+' tỷ':v>=1e6?one(v/1e6)+' tr':vi(v);
   const IX=()=>days.map((d,i)=>i).filter(i=>!mo||days[i][0].slice(0,7)===mo);
@@ -544,8 +544,8 @@ function render(D){
     if(bw>=12) ix.forEach((i,k)=>g+=`<circle cx="${cx(k)}" cy="${Y2(net(cumA[i]))}" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>`);
     ix.forEach((i,k)=>g+=`<rect class="hit" data-i="${i}" x="${pl+k*bw}" y="${pt}" width="${bw}" height="${ph}" fill="transparent"/>`);
     el.classList.toggle('anim',animNext); animNext=false;
-    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Số xe theo ngày và phí luỹ kế chưa VAT">${g}</svg>`;
-    el.querySelectorAll('.hit').forEach(r=>{const i=+r.dataset.i, d=days[i], h=`<b>${ddmmyy(d[0])}</b>${d[0]>M.last_full?' <i>(chưa đủ ngày)</i>':''}<br>${vi(d[2])} xe · ${vi(d[1])} đơn<br>Phí chưa VAT: ${money(net(d[3]))}<br>Phần BH PVI: ${money(net(d[3])*share)}<br>Phí luỹ kế: ${money(net(cumA[i]))}`;
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Số lượt xe theo ngày và phí luỹ kế chưa VAT">${g}</svg>`;
+    el.querySelectorAll('.hit').forEach(r=>{const i=+r.dataset.i, d=days[i], h=`<b>${ddmmyy(d[0])}</b>${d[0]>M.last_full?' <i>(chưa đủ ngày)</i>':''}<br>${vi(d[2])} lượt xe · ${vi(d[1])} đơn<br>Phí chưa VAT: ${money(net(d[3]))}<br>Phần BH PVI: ${money(net(d[3])*share)}<br>Phí luỹ kế: ${money(net(cumA[i]))}`;
       r.addEventListener('mousemove',e=>showTip(e,h)); r.addEventListener('mouseleave',softHide); r.addEventListener('click',e=>{e.stopPropagation(); showTip(e,h);});});
     $('#dSub').textContent=`${ddmm(days[ix[0]][0])} – ${ddmm(days[ix[n-1]][0])}`+(rd>M.last_full?` · cột nhạt: ngày ${ddmm(rd)} chưa đủ ngày`:'');
   }
@@ -553,7 +553,7 @@ function render(D){
   const five=(n,x,v)=>td(vi(n))+td(vi(x))+td(money(net(v)))+td(money(net(v)*share));
   function drawDay(){
     const ix=IX().reverse();
-    $('#tDay').innerHTML=th('Ngày','Số đơn','Số xe','Phí 100%',`Phần PVI ${shp}`,'Luỹ kế xe','Luỹ kế phí','Phí gồm VAT')+'<tbody>'+ix.map(i=>{const d=days[i];
+    $('#tDay').innerHTML=th('Ngày','Số đơn','Số lượt xe','Phí 100%',`Phần PVI ${shp}`,'Luỹ kế lượt xe','Luỹ kế phí','Phí gồm VAT')+'<tbody>'+ix.map(i=>{const d=days[i];
       return `<tr><td>${ddmmyy(d[0])}${d[0]>M.last_full?' <span class="st w">chưa đủ ngày</span>':''}</td>${five(d[1],d[2],d[3])}${td(vi(sum(days.slice(0,i+1),2)))}${td(money(net(cumA[i])))}${td(money(d[3]))}</tr>`}).join('')+
       (!mo&&D.odd.some(v=>v)?`<tr><td>Ngày bất thường</td>${five(...D.odd)}${td('')}${td('')}${td(money(D.odd[2]))}</tr>`:'')+
       (()=>{const a=IX().map(i=>days[i]), n=sum(a,1)+(mo?0:D.odd[0]), x=sum(a,2)+(mo?0:D.odd[1]), v=sum(a,3)+(mo?0:D.odd[2]); return `<tr class="tot"><td>Tổng</td>${five(n,x,v)}${td('')}${td('')}${td(money(v))}</tr>`})()+'</tbody>';
@@ -562,12 +562,12 @@ function render(D){
   $('#ovM').innerHTML=`<option value="">Từ ${ddmmyy(M.start)}</option>`+months.map(m=>`<option value="${m}">Tháng ${+m.slice(5)}/${m.slice(0,4)}</option>`).join('');
   $('#ovM').onchange=e=>{mo=e.target.value; animNext=true; drawDaily(); drawDay();};
   drawDaily(); drawDay(); window.__redraw=drawDaily; let rz; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(()=>{if($('#ov').classList.contains('on')) drawDaily();},150)});
-  $('#csvD').onclick=()=>csv('vetc_theo_ngay',['Ngày','Số đơn','Số xe','Phí 100% chưa VAT','Phần BH PVI chưa VAT','Phí luỹ kế chưa VAT','Phí gồm VAT'],
+  $('#csvD').onclick=()=>csv('vetc_theo_ngay',['Ngày','Số đơn','Số lượt xe','Phí 100% chưa VAT','Phần BH PVI chưa VAT','Phí luỹ kế chưa VAT','Phí gồm VAT'],
     days.map((d,i)=>[d[0],d[1],d[2],Math.round(net(d[3])),Math.round(net(d[3])*share),Math.round(net(cumA[i])),d[3]]));
 
   /* tuần, tháng */
   const grp=(keyf)=>{const o=[]; days.forEach(d=>{const k=keyf(d[0]); let w=o[o.length-1]; if(!w||w.k!==k){w={k,a:d[0],b:d[0],n:0,x:0,v:0,c:0}; o.push(w);} w.b=d[0]; w.n+=d[1]; w.x+=d[2]; w.v+=d[3]; w.c++;}); return o;};
-  const per=(rows,lab,name,done)=>th(name,'Số đơn','Số xe','Phí 100%',`Phần PVI ${shp}`,'Xe so kỳ trước')+'<tbody>'+rows.map((w,i)=>{const p=rows[i-1], ok=done(w)&&p&&done(p)&&p.x;
+  const per=(rows,lab,name,done)=>th(name,'Số đơn','Số lượt xe','Phí 100%',`Phần PVI ${shp}`,'Lượt xe so kỳ trước')+'<tbody>'+rows.map((w,i)=>{const p=rows[i-1], ok=done(w)&&p&&done(p)&&p.x;
     return `<tr><td>${lab(w)}${done(w)?'':`<div class="note" style="margin:0">${w.b===rd?'đang chạy':w.c+' ngày'}</div>`}</td>${five(w.n,w.x,w.v)}${td(ok?`<span class="${w.x>=p.x?'up':'dn'}">${w.x>=p.x?'▲':'▼'} ${pctf(Math.abs(w.x/p.x-1),0)}</span>`:'—')}</tr>`}).reverse().join('')+'</tbody>';
   const mon=s=>{const d=pd(s); return Math.round(d.getTime()/864e5)-(d.getDay()+6)%7;}, dim=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
   $('#tWeek').innerHTML=per(grp(mon),w=>`${ddmm(w.a)} – ${ddmm(w.b)}`,'Tuần',w=>w.c===7&&w.b<=M.last_full);
@@ -579,24 +579,24 @@ function render(D){
   $('#tRec').innerHTML=th('Phí gồm VAT','Monitor tính','File VETC','Kết quả')+'<tbody>'+rec('Tổng phí 100% (mọi trạng thái)',allV,M.file_tong)+rec(`Phần đồng của PVI ${shp}`,allV*share,M.file_pvi)+'</tbody>'+(other?`<tfoot><tr><td colspan="4" class="note">Trong đó ${money(other)} thuộc đơn chưa duyệt, không tính vào các số liệu khác trên trang.</td></tr></tfoot>`:'');
 
   /* cơ cấu */
-  const mix=(obj,names,idS,idT)=>{ const E=Object.entries(obj), ds=(l,i,t)=>`<div class="srow"><div class="n">${l}</div><div class="stack">${E.map(([k,a],j)=>a[i]>0?`<i style="width:${a[i]/t*100}%;background:${COL[j]}" data-t="<b>${names[k]}</b><br>${i===2?money(net(a[i])):vi(a[i])} ${['đơn','xe','chưa VAT'][i]} · ${pctf(a[i]/t)}"></i>`:'').join('')}</div><div class="p"></div></div>`;
-    $(idS).innerHTML=`<div class="legend">${E.map(([k],j)=>`<span><i style="background:${COL[j]}"></i>${names[k]}</span>`).join('')}</div>`+ds('Số đơn',0,T.n)+ds('Số xe',1,T.x)+ds('Phí',2,T.v);
+  const mix=(obj,names,idS,idT)=>{ const E=Object.entries(obj), ds=(l,i,t)=>`<div class="srow"><div class="n">${l}</div><div class="stack">${E.map(([k,a],j)=>a[i]>0?`<i style="width:${a[i]/t*100}%;background:${COL[j]}" data-t="<b>${names[k]}</b><br>${i===2?money(net(a[i])):vi(a[i])} ${['đơn','lượt xe','chưa VAT'][i]} · ${pctf(a[i]/t)}"></i>`:'').join('')}</div><div class="p"></div></div>`;
+    $(idS).innerHTML=`<div class="legend">${E.map(([k],j)=>`<span><i style="background:${COL[j]}"></i>${names[k]}</span>`).join('')}</div>`+ds('Số đơn',0,T.n)+ds('Số lượt xe',1,T.x)+ds('Phí',2,T.v);
     $(idS).querySelectorAll('.stack i').forEach(e=>{const h=e.dataset.t; e.onmousemove=v=>showTip(v,h); e.onmouseleave=softHide; e.onclick=v=>{v.stopPropagation(); showTip(v,h);};});
     const p=(a,b)=>pctf(b?a/b:0);
-    $(idT).innerHTML=th('','Số đơn','% đơn','Số xe','% xe','Phí 100%',`Phần PVI ${shp}`)+'<tbody>'+E.map(([k,a])=>`<tr><td>${names[k]}</td>${td(vi(a[0]))}${td(p(a[0],T.n))}${td(vi(a[1]))}${td(p(a[1],T.x))}${td(money(net(a[2])))}${td(money(net(a[2])*share))}</tr>`).join('')+
+    $(idT).innerHTML=th('','Số đơn','% đơn','Số lượt xe','% lượt xe','Phí 100%',`Phần PVI ${shp}`)+'<tbody>'+E.map(([k,a])=>`<tr><td>${names[k]}</td>${td(vi(a[0]))}${td(p(a[0],T.n))}${td(vi(a[1]))}${td(p(a[1],T.x))}${td(money(net(a[2])))}${td(money(net(a[2])*share))}</tr>`).join('')+
       `<tr class="tot"><td>Tổng</td>${td(vi(T.n))}${td('')}${td(vi(T.x))}${td('')}${td(money(net(T.v)))}${td(money(net(T.v)*share))}</tr></tbody>`; };
   mix(D.kinds,KIND,'#sKind','#tKind'); mix(D.groups,GRP,'#sGrp','#tGrp');
-  $('#tTop').innerHTML='<thead><tr><th>Số đơn</th><th>Ngày cấp</th><th>Hình thức</th><th>Nhóm KH</th><th class="r">Số xe</th><th class="r">Phí 100%</th></tr></thead><tbody>'+(D.top.map(t=>`<tr><td>${esc(t[0])}</td><td>${/^\d{4}-/.test(t[1])?ddmmyy(t[1]):esc(t[1])}</td><td>${KIND[t[2]]}</td><td>${GRP[t[3]]}</td>${td(vi(t[4]))}${td(money(net(t[5])))}</tr>`).join('')||'<tr><td colspan="6" class="empty">Chưa có đơn nhiều xe</td></tr>')+'</tbody>';
+  $('#tTop').innerHTML='<thead><tr><th>Số đơn</th><th>Ngày cấp</th><th>Hình thức</th><th>Nhóm KH</th><th class="r">Số lượt xe</th><th class="r">Phí 100%</th></tr></thead><tbody>'+(D.top.map(t=>`<tr><td>${esc(t[0])}</td><td>${/^\d{4}-/.test(t[1])?ddmmyy(t[1]):esc(t[1])}</td><td>${KIND[t[2]]}</td><td>${GRP[t[3]]}</td>${td(vi(t[4]))}${td(money(net(t[5])))}</tr>`).join('')||'<tr><td colspan="6" class="empty">Chưa có đơn nhiều lượt xe</td></tr>')+'</tbody>';
 
   /* cần kiểm tra */
   const c=D.check.reduce((s,z)=>s+z.rows.length,0); $('#rcCnt').textContent=c; $('#rcCnt').hidden=!c;
   $('#rcBody').innerHTML=D.check.map(z=>`<div class="card mt"><h2>${esc(z.t)} <span class="cnt">${z.rows.length}</span></h2><div class="tw"><table><thead><tr><th>Số đơn / mục</th><th>Ngày cấp</th><th>Chi tiết</th></tr></thead><tbody>${z.rows.slice(0,200).map(r=>`<tr><td>${esc(r[0])}</td><td>${/^\d{4}-/.test(r[1])?ddmmyy(r[1]):esc(r[1])}</td><td><span class="st ${z.lv}">${esc(r[2])}</span></td></tr>`).join('')}</tbody></table></div></div>`).join('')
-    ||`<div class="card"><span class="st g">Không có mục nào</span><div class="note">Đã kiểm tra: số xe so với phí/${vi(M.unit_fee)} và SL file đính kèm, trạng thái duyệt, trùng số đơn, ngày cấp, dòng Tổng của file, luỹ kế so với file trước.</div></div>`;
-  $('#tSt').innerHTML=th('Trạng thái','Số đơn','Số xe','Phí 100%',`Phần PVI ${shp}`)+'<tbody>'+Object.entries(D.status).map(([k,a])=>`<tr><td>${esc(k)}</td>${five(...a)}</tr>`).join('')+'</tbody>';
+    ||`<div class="card"><span class="st g">Không có mục nào</span><div class="note">Đã kiểm tra: số lượt xe so với phí/${vi(M.unit_fee)} và SL file đính kèm, trạng thái duyệt, trùng số đơn, ngày cấp, dòng Tổng của file, luỹ kế so với file trước.</div></div>`;
+  $('#tSt').innerHTML=th('Trạng thái','Số đơn','Số lượt xe','Phí 100%',`Phần PVI ${shp}`)+'<tbody>'+Object.entries(D.status).map(([k,a])=>`<tr><td>${esc(k)}</td>${five(...a)}</tr>`).join('')+'</tbody>';
 
   mailWire(D);
   const ga=M.generated_at;
-  $('#foot').innerHTML=`Nguồn: ${esc(M.source)}${M.prev_source?` (so với file trước: ${esc(M.prev_source)})`:''}<br>Chốt số liệu: ${M.report_time?M.report_time+' ':''}${ddmmyy(rd)} · Cập nhật trang: ${ga.slice(11,16)} ${ddmmyy(ga.slice(0,10))}<br>Phí trên trang là phí chưa VAT (= Tiền phí trong file / 1,1), trừ chỗ ghi rõ "gồm VAT". Phần BH PVI = ${shp}.${M.sdbs?` Có ${M.sdbs} dòng sửa đổi bổ sung: cộng/trừ phí và số xe, không đếm thêm đơn.`:''}`;
+  $('#foot').innerHTML=`Nguồn: ${esc(M.source)}${M.prev_source?` (so với file trước: ${esc(M.prev_source)})`:''}<br>Chốt số liệu: ${M.report_time?M.report_time+' ':''}${ddmmyy(rd)} · Cập nhật trang: ${ga.slice(11,16)} ${ddmmyy(ga.slice(0,10))}<br>Phí trên trang là phí chưa VAT (= Tiền phí trong file / 1,1), trừ chỗ ghi rõ "gồm VAT". Phần BH PVI = ${shp}.${M.sdbs?` Có ${M.sdbs} dòng sửa đổi bổ sung: cộng/trừ phí và số lượt xe, không đếm thêm đơn.`:''}`;
 }
 /* email báo cáo lãnh đạo: dựng HTML email (style nội dòng, đọc được trong Outlook/Gmail) từ đúng số liệu trên trang */
 const MAIL_LINK='https://pvi-aviationdivision.github.io/VETC_MONITOR/';
@@ -628,40 +628,40 @@ function mailBuild(D){
   h+=H(++s,'Kết quả luỹ kế');
   h+=tbl(['Chỉ tiêu','Kết quả'],[
     ['Số đơn bảo hiểm',vi(T.n)+' đơn'],
-    ['Số xe được BH',B(vi(T.x)+' xe')],
+    ['Số lượt xe được BH',B(vi(T.x)+' lượt xe')],
     ['Tổng phí 100% (chưa VAT)',B(money(net(T.v)))+`<br><span style="${G}">gồm VAT: ${money(T.v)}</span>`],
     [`Phần phí BH PVI ${shp} (chưa VAT)`,B(money(net(T.v)*share))+`<br><span style="${G}">gồm VAT: ${money(T.v*share)}</span>`],
     ['Số ngày triển khai',`${vi(days.length)} ngày`],
-    ['Bình quân/ngày',`${one(avg)} xe được BH · ${money(net(avgV))} phí chưa VAT<br><span style="${G}">tính trên ${full.length} ngày đủ số liệu</span>`]]);
+    ['Bình quân/ngày',`${one(avg)} lượt xe được BH · ${money(net(avgV))} phí chưa VAT<br><span style="${G}">tính trên ${full.length} ngày đủ số liệu</span>`]]);
 
   const L=[];
-  if(y) L.push(`Ngày ${ddmmyy(y[0])}: ${B(vi(y[1])+' đơn, '+vi(y[2])+' xe được BH')}, phí ${money(net(y[3]))} chưa VAT (phần BH PVI ${money(net(y[3])*share)})`+(y0&&y0[2]?`; số xe ${chg(y[2],y0[2])} so với ngày ${ddmm(y0[0])} (${vi(y0[2])} xe).`:'.'));
-  if(rd>M.last_full){const d=days[days.length-1]; if(d&&d[0]===rd) L.push(`Ngày ${ddmmyy(rd)} (chưa đủ ngày, số liệu đến ${M.report_time||'thời điểm chốt'}): ${vi(d[1])} đơn, ${vi(d[2])} xe được BH, phí ${money(net(d[3]))} chưa VAT.`);}
+  if(y) L.push(`Ngày ${ddmmyy(y[0])}: ${B(vi(y[1])+' đơn, '+vi(y[2])+' lượt xe được BH')}, phí ${money(net(y[3]))} chưa VAT (phần BH PVI ${money(net(y[3])*share)})`+(y0&&y0[2]?`; số lượt xe ${chg(y[2],y0[2])} so với ngày ${ddmm(y0[0])} (${vi(y0[2])} lượt xe).`:'.'));
+  if(rd>M.last_full){const d=days[days.length-1]; if(d&&d[0]===rd) L.push(`Ngày ${ddmmyy(rd)} (chưa đủ ngày, số liệu đến ${M.report_time||'thời điểm chốt'}): ${vi(d[1])} đơn, ${vi(d[2])} lượt xe được BH, phí ${money(net(d[3]))} chưa VAT.`);}
   const w1=full.slice(-7), w0=full.slice(-14,-7);
-  if(w1.length===7) L.push(`7 ngày gần nhất (${ddmm(w1[0][0])} – ${ddmm(w1[6][0])}): ${vi(sum(w1,1))} đơn, ${vi(sum(w1,2))} xe được BH, phí ${money(net(sum(w1,3)))} chưa VAT`+(w0.length===7&&sum(w0,2)?`; số xe ${chg(sum(w1,2),sum(w0,2))} so với 7 ngày trước đó.`:'.'));
+  if(w1.length===7) L.push(`7 ngày gần nhất (${ddmm(w1[0][0])} – ${ddmm(w1[6][0])}): ${vi(sum(w1,1))} đơn, ${vi(sum(w1,2))} lượt xe được BH, phí ${money(net(sum(w1,3)))} chưa VAT`+(w0.length===7&&sum(w0,2)?`; số lượt xe ${chg(sum(w1,2),sum(w0,2))} so với 7 ngày trước đó.`:'.'));
   if(L.length){h+=H(++s,'Phát sinh gần nhất'); h+=UL(L);}
 
   h+=H(++s,'Diễn biến theo ngày');
   const show=days.slice(-31), mx=Math.max(1,...show.map(d=>d[2])); let cx=sum(days.slice(0,days.length-show.length),2), cv=sum(days.slice(0,days.length-show.length),3);
-  h+=tbl(['Ngày','Số đơn','Số xe được BH','','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Luỹ kế xe','Luỹ kế phí chưa VAT'],
+  h+=tbl(['Ngày','Số đơn','Số lượt xe được BH','','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Luỹ kế lượt xe','Luỹ kế phí chưa VAT'],
     show.map(d=>{cx+=d[2]; cv+=d[3]; return [ddmm(d[0])+(d[0]>M.last_full?` <span style="${G}">(chưa đủ ngày)</span>`:''),vi(d[1]),vi(d[2]),bar(d[2],mx),money(net(d[3])),money(net(d[3])*share),vi(cx),money(net(cv))];}),
     ['Tổng',vi(sum(days,1)),vi(sum(days,2)),'',money(net(sum(days,3))),money(net(sum(days,3))*share),'','']);
   if(days.length>show.length) h+=P(`Bảng hiện 31 ngày gần nhất; dòng Tổng tính từ ngày ${ddmmyy(M.start)}.`,G);
-  if(D.odd&&D.odd.some(v=>v)) h+=P(`Ngoài ra có ${vi(D.odd[0])} đơn (${vi(D.odd[1])} xe) mang ngày cấp bất thường, đã tính vào số luỹ kế ở mục 1.`,G);
+  if(D.odd&&D.odd.some(v=>v)) h+=P(`Ngoài ra có ${vi(D.odd[0])} đơn (${vi(D.odd[1])} lượt xe) mang ngày cấp bất thường, đã tính vào số luỹ kế ở mục 1.`,G);
 
   const grp=keyf=>{const o=[]; days.forEach(d=>{const k=keyf(d[0]); let w=o[o.length-1]; if(!w||w.k!==k){w={k,a:d[0],b:d[0],n:0,x:0,v:0,c:0}; o.push(w);} w.b=d[0]; w.n+=d[1]; w.x+=d[2]; w.v+=d[3]; w.c++;}); return o;};
   const mon=v=>{const d=pd(v); return Math.round(d.getTime()/864e5)-(d.getDay()+6)%7;}, dim=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
   const per=(rows,lab,done)=>rows.map((w,i)=>{const p=rows[i-1], ok=done(w)&&p&&done(p)&&p.x;
     return [lab(w)+(done(w)?'':` <span style="${G}">(${w.b===rd?'đang chạy':w.c+' ngày'})</span>`),vi(w.n),vi(w.x),money(net(w.v)),money(net(w.v)*share),ok?chg(w.x,p.x):'—'];});
   const W=grp(mon), Mo=grp(v=>v.slice(0,7));
-  if(W.length>1){h+=H(++s,'Theo tuần'); h+=tbl(['Tuần (từ thứ Hai)','Số đơn','Số xe được BH','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Xe so tuần trước'],per(W,w=>`${ddmm(w.a)} – ${ddmm(w.b)}`,w=>w.c===7&&w.b<=M.last_full));}
-  if(Mo.length>1){h+=H(++s,'Theo tháng'); h+=tbl(['Tháng','Số đơn','Số xe được BH','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Xe so tháng trước'],per(Mo,w=>'Tháng '+(+w.k.slice(5))+'/'+w.k.slice(0,4),w=>w.c===dim(w.k)&&w.b<=M.last_full));}
+  if(W.length>1){h+=H(++s,'Theo tuần'); h+=tbl(['Tuần (từ thứ Hai)','Số đơn','Số lượt xe được BH','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Lượt xe so tuần trước'],per(W,w=>`${ddmm(w.a)} – ${ddmm(w.b)}`,w=>w.c===7&&w.b<=M.last_full));}
+  if(Mo.length>1){h+=H(++s,'Theo tháng'); h+=tbl(['Tháng','Số đơn','Số lượt xe được BH','Phí 100% chưa VAT',`Phần PVI ${shp}`,'Lượt xe so tháng trước'],per(Mo,w=>'Tháng '+(+w.k.slice(5))+'/'+w.k.slice(0,4),w=>w.c===dim(w.k)&&w.b<=M.last_full));}
 
-  const mix=(obj,names)=>tbl(['','Số đơn','% đơn','Số xe được BH','% xe','Phí 100% chưa VAT',`Phần PVI ${shp}`],
+  const mix=(obj,names)=>tbl(['','Số đơn','% đơn','Số lượt xe được BH','% lượt xe','Phí 100% chưa VAT',`Phần PVI ${shp}`],
     Object.entries(obj).map(([k,a])=>[names[k]||k,vi(a[0]),pc(a[0],T.n),vi(a[1]),pc(a[1],T.x),money(net(a[2])),money(net(a[2])*share)]),
     ['Tổng',vi(T.n),'',vi(T.x),'',money(net(T.v)),money(net(T.v)*share)]);
   h+=H(++s,'Cơ cấu theo hình thức cấp đơn'); h+=mix(D.kinds,KIND);
-  h+=P('CK: đơn theo danh sách nhiều xe · C: đơn lẻ có hồ sơ · D: đơn lẻ cấp tự động.',G);
+  h+=P('CK: đơn theo danh sách nhiều lượt xe · C: đơn lẻ có hồ sơ · D: đơn lẻ cấp tự động.',G);
   h+=H(++s,'Cơ cấu theo nhóm khách hàng'); h+=mix(D.groups,GRP);
   h+=P('"Không tên": file VETC để trống cột Khách hàng, có thể gồm cả doanh nghiệp.',G);
 
@@ -669,12 +669,12 @@ function mailBuild(D){
   const allV=Object.values(D.status).reduce((t,z)=>t+z[2],0), ok=(a,b)=>b==null?'file không có dòng này':Math.abs(a-b)<1?'khớp':`lệch ${money(a-b)}`;
   const C=[`Tổng phí gồm VAT ${money(allV)}: ${ok(allV,M.file_tong)} với dòng "Tổng" của file VETC; phần BH PVI ${money(allV*share)}: ${ok(allV*share,M.file_pvi)} với dòng "Phần đồng của PVI".`];
   const other=Object.entries(D.status).filter(([k])=>k!=='Đã duyệt'&&k!=='Đã Duyệt');
-  if(other.length) C.push('Đơn chưa duyệt (không tính vào số liệu trên): '+other.map(([k,a])=>`${esc(k)} ${vi(a[0])} đơn, ${vi(a[1])} xe`).join('; ')+'.');
+  if(other.length) C.push('Đơn chưa duyệt (không tính vào số liệu trên): '+other.map(([k,a])=>`${esc(k)} ${vi(a[0])} đơn, ${vi(a[1])} lượt xe`).join('; ')+'.');
   const ck=D.check.filter(z=>z.rows.length);
-  C.push(ck.length?'Điểm cần kiểm tra: '+ck.map(z=>`${esc(z.t)} (${z.rows.length})`).join('; ')+'. Em đang rà soát với VETC.':'Không phát hiện điểm bất thường (số xe so với phí, trạng thái duyệt, trùng số đơn, ngày cấp, luỹ kế so với file trước).');
+  C.push(ck.length?'Điểm cần kiểm tra: '+ck.map(z=>`${esc(z.t)} (${z.rows.length})`).join('; ')+'. Em đang rà soát với VETC.':'Không phát hiện điểm bất thường (số lượt xe so với phí, trạng thái duyệt, trùng số đơn, ngày cấp, luỹ kế so với file trước).');
   h+=UL(C);
 
-  h+=P(`Ghi chú: phí 100% và phần BH PVI tính trên phí chưa VAT (= phí trong file VETC / 1,1), phí chuẩn ${vi(M.unit_fee)} đ/xe gồm VAT. Nguồn: ${esc(M.source)}.`,G+';margin-top:14px');
+  h+=P(`Ghi chú: phí 100% và phần BH PVI tính trên phí chưa VAT (= phí trong file VETC / 1,1), phí chuẩn ${vi(M.unit_fee)} đ/lượt gồm VAT. Nguồn: ${esc(M.source)}.`,G+';margin-top:14px');
   h+=P(`Chi tiết theo dõi hằng ngày tại VETC Monitor: <a href="${MAIL_LINK}" style="color:#1a56c4">${MAIL_LINK}</a> (cần mật khẩu).`);
   h+=P('Em xin báo cáo các anh/chị.','margin-top:14px')+P('Trân trọng.');
   return {subject, html:`<div style="${F}">${h}</div>`};
@@ -687,11 +687,11 @@ function zaloBuild(D){
   const chg=(a,b)=>b?` (${a>=b?'▲':'▼'}${pctf(Math.abs(a/b-1),0)} so ${ddmm(b===y0[2]?y0[0]:rd)})`:'';
   const L=[`📊 VETC – BÁO CÁO NHANH ĐẾN ${ddmmyy(rd)}`,
     `Kính gửi anh/chị, em báo cáo nhanh kết quả bảo hiểm ô tô qua kênh VETC (luỹ kế từ ${ddmm(M.start)}, phí chưa VAT):`,'',
-    `▶ Luỹ kế: ${vi(M.total_n)} đơn | ${vi(M.total_x)} xe được BH | ${money(net(M.total_v))}`,
+    `▶ Luỹ kế: ${vi(M.total_n)} đơn | ${vi(M.total_x)} lượt xe được BH | ${money(net(M.total_v))}`,
     `   Phần BH PVI ${shp}: ${money(net(M.total_v)*share)}`];
-  if(y) L.push(`▶ Ngày ${ddmm(y[0])}: ${vi(y[1])} đơn | ${vi(y[2])} xe được BH | ${money(net(y[3]))}`+(y0&&y0[2]?chg(y[2],y0[2]):''));
-  if(rd>M.last_full){const d=days[days.length-1]; if(d&&d[0]===rd) L.push(`▶ Ngày ${ddmm(rd)} (đến ${M.report_time||'giờ chốt'}, chưa đủ ngày): ${vi(d[2])} xe được BH | ${money(net(d[3]))}`);}
-  if(full.length) L.push(`▶ Bình quân: ${one(avg)} xe được BH/ngày | ${money(net(avgV))}/ngày (${full.length} ngày đủ số liệu)`);
+  if(y) L.push(`▶ Ngày ${ddmm(y[0])}: ${vi(y[1])} đơn | ${vi(y[2])} lượt xe được BH | ${money(net(y[3]))}`+(y0&&y0[2]?chg(y[2],y0[2]):''));
+  if(rd>M.last_full){const d=days[days.length-1]; if(d&&d[0]===rd) L.push(`▶ Ngày ${ddmm(rd)} (đến ${M.report_time||'giờ chốt'}, chưa đủ ngày): ${vi(d[2])} lượt xe được BH | ${money(net(d[3]))}`);}
+  if(full.length) L.push(`▶ Bình quân: ${one(avg)} lượt xe được BH/ngày | ${money(net(avgV))}/ngày (${full.length} ngày đủ số liệu)`);
   const ck=D.check.reduce((s,z)=>s+z.rows.length,0), allV=Object.values(D.status).reduce((t,z)=>t+z[2],0), ok=M.file_tong==null||Math.abs(allV-M.file_tong)<1;
   L.push(`▶ Đối chiếu: ${ok?'khớp':'CHƯA khớp'} với dòng Tổng của file VETC`+(ck?`; ${ck} điểm cần kiểm tra, em đang rà soát.`:'; không có điểm bất thường.'));
   L.push('','Chi tiết em đã gửi qua email. Em cảm ơn anh/chị!');
