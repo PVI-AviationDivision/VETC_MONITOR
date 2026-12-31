@@ -29,7 +29,7 @@ CONFIG = {
     "start": "2026-12-17",
     "pvi_share": 0.50,          # phần đồng bảo hiểm của BH PVI
     "vat": 0.10,
-    "unit_fee": 990,            # phí chuẩn 1 lượt xe, đã gồm VAT
+    "unit_fee": 990,            # phí chuẩn 1 chuyến xe, đã gồm VAT
     "ok_status": "Đã duyệt",
     "full_day_hour": 20,        # file lưu từ giờ này trở đi thì ngày báo cáo coi là đủ ngày
     "top_n": 15,
@@ -191,7 +191,7 @@ def summarize(rep, rdate, prev=None):
     ok = [r for r in all_rows if fold(r["tt"]) == fold(CONFIG["ok_status"])]
     for r in all_rows:
         r["x"] = round(r["v"] / fee)
-        r["n"] = 0 if r["bs"] else 1                     # SĐBS: cộng/trừ phí và lượt xe, không đếm thêm đơn
+        r["n"] = 0 if r["bs"] else 1                     # SĐBS: cộng/trừ phí và chuyến xe, không đếm thêm đơn
     last = max([rdate, start] + [r["d"] for r in ok if r["d"] and r["d"] <= rdate])
 
     # ngày báo cáo đã đủ ngày chưa (file thường lưu buổi sáng)
@@ -227,9 +227,9 @@ def summarize(rep, rdate, prev=None):
             continue
         exp = r["sl"] if r["k"] == "CK" else max(1, r["sl"])
         if r["v"] % fee or r["v"] <= 0 or r["x"] != exp:
-            mism.append([r["so"], iso(r), (f"phí {r['v']:,} đ = {r['v'] / fee:g} lượt xe, trong khi SL file đính kèm {r['sl']}")
+            mism.append([r["so"], iso(r), (f"phí {r['v']:,} đ = {r['v'] / fee:g} chuyến xe, trong khi SL file đính kèm {r['sl']}")
                          .replace(",", ".")])
-    add("Số lượt xe không khớp phí / 990 đ", mism, "b")
+    add("Số chuyến xe không khớp phí / 990 đ", mism, "b")
     add("Chưa duyệt (không tính vào số liệu)", [[r["so"], iso(r), f"{r['tt'] or 'trống'} · {r['x']} xe"]
                                                   for r in all_rows if fold(r["tt"]) != fold(CONFIG["ok_status"])])
     cnt = Counter(r["so"] for r in all_rows if not r["bs"])
@@ -268,7 +268,7 @@ def summarize(rep, rdate, prev=None):
                   share=CONFIG["pvi_share"], vat=CONFIG["vat"], unit_fee=fee,
                   total_n=tn, total_x=tx, total_v=tv, file_tong=rep["tong"], file_pvi=rep["dong_pvi"],
                   sdbs=sum(1 for r in ok if r["bs"]), generated_at=dt.datetime.now().strftime("%Y-%m-%dT%H:%M")),
-        days=[[d.isoformat(), *a] for d, a in sorted(days.items())],       # [ngày, số đơn, số lượt xe, phí GỒM VAT]
+        days=[[d.isoformat(), *a] for d, a in sorted(days.items())],       # [ngày, số đơn, số chuyến xe, phí GỒM VAT]
         odd=odd, kinds={k: kinds[k] for k in KINDS if k in kinds}, groups={k: groups[k] for k in ("DN", "CN", "KT") if k in groups},
         status=dict(st), top=[[r["so"], iso(r), r["k"], r["g"], r["x"], r["v"]] for r in top], check=chk)
 
@@ -331,7 +331,7 @@ def main():
     sh, net = CONFIG["pvi_share"], M["total_v"] / (1 + CONFIG["vat"])
     print(f"• File mới nhất: {M['source']}" + (f" | file trước: {M['prev_source']}" if prev else ""))
     print(f"• Ngày số liệu: {rdate:%d/%m/%Y} {M['report_time']}" + ("" if M["full"] else " (ngày cuối chưa đủ ngày)"))
-    print(f"• Luỹ kế: {M['total_n']} đơn | {M['total_x']} lượt xe")
+    print(f"• Luỹ kế: {M['total_n']} đơn | {M['total_x']} chuyến xe")
     print(f"• Phí chưa VAT: {net:,.0f}đ | phần BH PVI {sh:.0%}: {net * sh:,.0f}đ")
     print(f"• Phí gồm VAT : {M['total_v']:,.0f}đ | phần BH PVI {sh:.0%}: {M['total_v'] * sh:,.0f}đ")
     if rep["tong"] is not None:

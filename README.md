@@ -32,12 +32,12 @@ TuDong\                  tu dong tai file, cap nhat, gui email (xem TuDong\HUONG
 ## Quy uoc so lieu
 - Cot "Tien phi" cua file la phi GOM VAT 10%. So tren trang la phi CHUA VAT = Tien phi / 1,1, cho nao gom VAT deu ghi ro.
 - Phan BH PVI = 50%.
-- So luot xe = Tien phi / 990 (lam tron). Lech voi SL file dinh kem (CK), hoac don C / D khac 1 luot xe -> muc "Can kiem tra".
+- So chuyen xe = Tien phi / 990 (lam tron). Lech voi SL file dinh kem (CK), hoac don C / D khac 1 chuyen xe -> muc "Can kiem tra".
 - Chi tinh don "Da duyet". Trang thai khac thong ke rieng o tab Can kiem tra.
-- Dong co SDBS: cong/tru phi va so luot xe, khong dem them don.
+- Dong co SDBS: cong/tru phi va so chuyen xe, khong dem them don.
 - Trung so don: van tinh vao tong (de khop dong Tong cua file) va neu o muc "Can kiem tra".
 - Ngay bao cao = ngay trong ten file. File luu truoc 20h cua chinh ngay do thi ngay do coi la "chua du ngay":
-  tang giam va binh quan luot xe/ngay chi tinh tren cac ngay da du.
+  tang giam va binh quan chuyen xe/ngay chi tinh tren cac ngay da du.
 - Nhom khach hang doan theo tu trong ten (cong ty, TNHH, HTX...). "-" hoac trong = "Khong ten".
 
 Cac so 990, 50%, 17/12/2026, 20h nam trong `CONFIG` o dau `tools\build_monitor.py`.
